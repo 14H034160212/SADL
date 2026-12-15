@@ -1,0 +1,19 @@
+03:23:56 EXPA_S3072
+{"seed": 0, "successes": 44, "episodes": 50, "success_rate": 88.0, "gpu": "NVIDIA A100-SXM4-80GB"}
+tworoom cem: 88.00% over 50 episodes
+03:25:22 EXPB_S3072
+{"seed": 0, "successes": 46, "episodes": 50, "success_rate": 92.0, "gpu": "NVIDIA A100-SXM4-80GB"}
+tworoom cem: 92.00% over 50 episodes
+03:26:49 EXPA_S3073
+{"seed": 0, "successes": 46, "episodes": 50, "success_rate": 92.0, "gpu": "NVIDIA A100-SXM4-80GB"}
+tworoom cem: 92.00% over 50 episodes
+03:28:12 EXPB_S3073
+{"seed": 0, "successes": 47, "episodes": 50, "success_rate": 94.0, "gpu": "NVIDIA A100-SXM4-80GB"}
+tworoom cem: 94.00% over 50 episodes
+03:29:37 EXPA_S3074
+{"seed": 0, "successes": 48, "episodes": 50, "success_rate": 96.0, "gpu": "NVIDIA A100-SXM4-80GB"}
+tworoom cem: 96.00% over 50 episodes
+03:30:57 EXPB_S3074
+{"seed": 0, "successes": 46, "episodes": 50, "success_rate": 92.0, "gpu": "NVIDIA A100-SXM4-80GB"}
+tworoom cem: 92.00% over 50 episodes
+PLAN_DONE

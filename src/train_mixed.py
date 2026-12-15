@@ -164,7 +164,10 @@ class StreamPrefetcher:
 
 def to_device(batch, c, device):
     if batch is not None:
-        return {k: v.to(device, non_blocking=True) for k, v in batch.items()}
+        out = {k: v.to(device, non_blocking=True) for k, v in batch.items()}
+        from my_pixels import transform
+        out['pixels'] = transform(out['pixels'], out.get('sample_id'))
+        return out
     return dict(pixels=torch.empty(0, c['frames'], 3, c['image_size'], c['image_size'], device=device),
                 action=torch.empty(0, c['frames'], 0, device=device),
                 previous_action=torch.empty(0, c['frames'], 0, device=device),
