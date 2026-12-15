@@ -11,7 +11,9 @@ import numpy as np
 import torch
 
 MODE = os.environ.get('SADL_PIXEL_MODE', 'none')
+RESAMPLE = os.environ.get('SADL_BG_RESAMPLE') == '1'   # new backgrounds for a window every time it is seen
 _cache = {}
+_calls = 0
 
 
 def _mean(device):
@@ -28,7 +30,10 @@ def _bank(device):
 
 
 def transform(pixels, sample_id=None, mode=None):
+    global _calls
     mode = mode or MODE
+    _calls += 1
+    salt = _calls if RESAMPLE else 0
     if mode == 'none' or pixels.numel() == 0:
         return pixels
     if mode == 'meansub':
@@ -38,7 +43,7 @@ def transform(pixels, sample_id=None, mode=None):
         if sample_id is None:
             idx = torch.randint(0, len(bank), (pixels.shape[0],), device=pixels.device)
         else:
-            idx = (sample_id.long() * 2654435761) % len(bank)
+            idx = (sample_id.long() * 2654435761 + salt * 7919) % len(bank)
         bg = bank[idx].unsqueeze(1)                                     # same background for all frames
         white = (pixels >= 245).all(dim=-3, keepdim=True)
         return torch.where(white, bg, pixels)
@@ -46,7 +51,7 @@ def transform(pixels, sample_id=None, mode=None):
         bank = _bank(pixels.device)
         n, t = pixels.shape[:2]
         # splitmix-style hash, so the image of one frame says nothing about the image of the next
-        key = sample_id.long()[:, None] * 64 + torch.arange(t, device=pixels.device)[None]
+        key = sample_id.long()[:, None] * 64 + torch.arange(t, device=pixels.device)[None] + salt * 1000003
         for mult in (0x45D9F3B, 0x45D9F3B):
             key = (((key >> 16) ^ key) * mult) & 0xFFFFFFFF
         bg = bank[((key >> 16) ^ key) % len(bank)]                      # (N, T, 3, H, W)

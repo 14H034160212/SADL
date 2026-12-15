@@ -22,4 +22,7 @@ Set `SADL_EXP_ROOT` to a folder with `hf/datasets/tworoom.h5`, the mean frame an
 On this branch `evaluate.py --gpu` is required and restricted to our machine's allowed GPUs; change the choices for yours.
 
 Run I (`randbgframe`): as G, but every frame of a clip gets its own random image. `ctrl_eval_i.sh` tests it; `_bgdiff` means
-different images behind the current and the goal frame. It did not help: about 29% success against 22% for random actions.
+different images behind the current and the goal frame. It did not help after one epoch: about 29% success against 22% for random actions.
+
+Runs K and L: G and I for five epochs (one seed), with `SADL_BG_RESAMPLE=1`. This overturns the one-epoch result: K reaches 99%
+(24% when the goal frame has a different background), L reaches 100% in all three tests. `ctrl_eval_kl.sh`, `probe_kl.jsonl`.

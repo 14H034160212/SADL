@@ -45,3 +45,9 @@
 {"run": "EXPI_S3074_direct_bg", "planner": "direct", "success_rate": 31.0, "seeds": [{"seed": 0, "successes": 16, "episodes": 50}, {"seed": 1, "successes": 15, "episodes": 50}]}
 {"run": "EXPI_S3074_direct_bgdiff", "planner": "direct", "success_rate": 33.0, "seeds": [{"seed": 0, "successes": 19, "episodes": 50}, {"seed": 1, "successes": 14, "episodes": 50}]}
 {"run": "EXPI_S3074_direct_white", "planner": "direct", "success_rate": 26.0, "seeds": [{"seed": 0, "successes": 14, "episodes": 50}, {"seed": 1, "successes": 12, "episodes": 50}]}
+{"run": "EXPK_S3072_direct_bg", "planner": "direct", "success_rate": 99.0, "seeds": [{"seed": 0, "successes": 49, "episodes": 50}, {"seed": 1, "successes": 50, "episodes": 50}]}
+{"run": "EXPK_S3072_direct_bgdiff", "planner": "direct", "success_rate": 24.0, "seeds": [{"seed": 0, "successes": 9, "episodes": 50}, {"seed": 1, "successes": 15, "episodes": 50}]}
+{"run": "EXPK_S3072_direct_white", "planner": "direct", "success_rate": 98.0, "seeds": [{"seed": 0, "successes": 49, "episodes": 50}, {"seed": 1, "successes": 49, "episodes": 50}]}
+{"run": "EXPL_S3072_direct_bg", "planner": "direct", "success_rate": 100.0, "seeds": [{"seed": 0, "successes": 50, "episodes": 50}, {"seed": 1, "successes": 50, "episodes": 50}]}
+{"run": "EXPL_S3072_direct_bgdiff", "planner": "direct", "success_rate": 100.0, "seeds": [{"seed": 0, "successes": 50, "episodes": 50}, {"seed": 1, "successes": 50, "episodes": 50}]}
+{"run": "EXPL_S3072_direct_white", "planner": "direct", "success_rate": 100.0, "seeds": [{"seed": 0, "successes": 50, "episodes": 50}, {"seed": 1, "successes": 50, "episodes": 50}]}
