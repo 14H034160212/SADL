@@ -21,7 +21,9 @@ def install(base_policy, seed=0):
         for key in ('pixels', 'goal'):
             x = np.asarray(info[key])                             # (env, time, H, W, 3)
             assert x.dtype == np.uint8 and x.ndim == 5 and x.shape[2:] == bank.shape[1:], (key, x.dtype, x.shape)
-            bg = bank[order[np.arange(len(x)) % len(bank)]][:, None]
+            # SADL_EVAL_BG_GOAL=different: the goal frame gets another image than the current frame
+            shift = 250 if key == 'goal' and os.environ.get('SADL_EVAL_BG_GOAL') == 'different' else 0
+            bg = bank[order[(np.arange(len(x)) + shift) % len(bank)]][:, None]
             info[key] = np.where((x >= 245).all(-1, keepdims=True), bg, x)
         if not state['saved']:
             state['saved'] = True

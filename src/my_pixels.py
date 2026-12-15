@@ -3,6 +3,7 @@
 SADL_PIXEL_MODE=none     unchanged
 SADL_PIXEL_MODE=meansub  frame - dataset mean frame + 128 (removes the static background and walls)
 SADL_PIXEL_MODE=randbg   white background pixels replaced by a natural image, one image per window
+SADL_PIXEL_MODE=randbgframe  as randbg, but an independently chosen image for every frame of a window
 """
 import os
 
@@ -39,6 +40,16 @@ def transform(pixels, sample_id=None, mode=None):
         else:
             idx = (sample_id.long() * 2654435761) % len(bank)
         bg = bank[idx].unsqueeze(1)                                     # same background for all frames
+        white = (pixels >= 245).all(dim=-3, keepdim=True)
+        return torch.where(white, bg, pixels)
+    if mode == 'randbgframe':
+        bank = _bank(pixels.device)
+        n, t = pixels.shape[:2]
+        # splitmix-style hash, so the image of one frame says nothing about the image of the next
+        key = sample_id.long()[:, None] * 64 + torch.arange(t, device=pixels.device)[None]
+        for mult in (0x45D9F3B, 0x45D9F3B):
+            key = (((key >> 16) ^ key) * mult) & 0xFFFFFFFF
+        bg = bank[((key >> 16) ^ key) % len(bank)]                      # (N, T, 3, H, W)
         white = (pixels >= 245).all(dim=-3, keepdim=True)
         return torch.where(white, bg, pixels)
     raise ValueError(mode)

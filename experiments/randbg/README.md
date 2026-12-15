@@ -20,3 +20,6 @@ Set `SADL_EXP_ROOT` to a folder with `hf/datasets/tworoom.h5`, the mean frame an
 - `probe_fgh.jsonl`: probes. `actor_loss.jsonl`: the actor's local and goal NLL during training.
 
 On this branch `evaluate.py --gpu` is required and restricted to our machine's allowed GPUs; change the choices for yours.
+
+Run I (`randbgframe`): as G, but every frame of a clip gets its own random image. `ctrl_eval_i.sh` tests it; `_bgdiff` means
+different images behind the current and the goal frame. It did not help: about 29% success against 22% for random actions.

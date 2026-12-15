@@ -4,7 +4,7 @@ import json, os, sys
 import hdf5plugin, h5py, numpy as np, torch
 from omegaconf import OmegaConf
 import hydra
-ROOT = os.environ.get('SADL_EXP_ROOT', '.')
+ROOT = '/data/qbao775/sadl_verify'
 sys.path[:0] = [f'{ROOT}/SADL/src', f'{ROOT}/SADL/src/model']
 from my_pixels import transform
 MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1); STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
@@ -27,7 +27,7 @@ def encode(enc, px, mode, bank=None):
         x = px[i:i + 250].cuda()
         if mode == 'meansub':
             x = transform(x, mode='meansub')
-        elif mode == 'randbg':
+        elif mode in ('randbg', 'randbgframe'):
             idx = torch.randint(0, len(bank), (len(x),), generator=gtest).cuda()
             white = (x >= 245).all(dim=1, keepdim=True); x = torch.where(white, bank[idx], x)
         x = (x.float() / 255 - MEAN.cuda()) / STD.cuda()
