@@ -26,3 +26,17 @@ different images behind the current and the goal frame. It did not help after on
 
 Runs K and L: G and I for five epochs (one seed), with `SADL_BG_RESAMPLE=1`. This overturns the one-epoch result: K reaches 99%
 (24% when the goal frame has a different background), L reaches 100% in all three tests. `ctrl_eval_kl.sh`, `probe_kl.jsonl`.
+
+## Five epochs, with and without SADL, 3 seeds
+
+Success on unseen images, same image / different images / white, one value per seed (3072, 3073, 3074). Random actions: 22%.
+
+| runs | background | SADL | same | different | white |
+|---|---|---|---|---|---|
+| O_S3072, K_S3073, K_S3074 | per clip | 0.01 | 98, 98, 97 | 39, 32, 29 | 97, 96, 98 |
+| M | per clip | 0 | 98, 99, 98 | 40, 25, 29 | 98, 97, 98 |
+| P_S3072, L_S3073, L_S3074 | per frame | 0.01 | 82, 100, 100 | 80, 100, 100 | 62, 100, 100 |
+| N | per frame | 0 | 19, 64, 26 | 18, 63, 22 | 18, 57, 22 |
+
+These twelve runs do not set `SADL_BG_RESAMPLE`. K_S3072 and L_S3072 (above) used `SADL_BG_RESAMPLE=1`, so O_S3072 and P_S3072 repeat
+them without it. Scripts: `ctrl_eval_mnkl.sh`, `ctrl_eval_mn2.sh`, `ctrl_eval_op.sh`; probes: `probe_5epochs.jsonl`.
