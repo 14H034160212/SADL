@@ -85,7 +85,7 @@ def main():
     p.add_argument('--planner', choices=list(PLANNERS), required=True)
     p.add_argument('--seeds', type=int, nargs='+', default=[0, 1, 42])
     p.add_argument('--episodes', type=int, default=100)
-    p.add_argument('--gpu', default='0')
+    p.add_argument('--gpu', required=True, choices=['3', '4', '5', '6'])
     p.add_argument('--output', type=Path, help='result JSON (default: <checkpoint>/eval_<planner>.json)')
     a = p.parse_args()
     out = (a.output or a.checkpoint / f'eval_{a.planner}.json').resolve()

@@ -11,3 +11,12 @@ Local experiments on TwoRoom with the LeWM objective (latent prediction only), n
 - `probe_final.jsonl`, `probe_init.jsonl`, `planning_eval.txt`: results.
 
 Set `SADL_EXP_ROOT` to a folder with `hf/datasets/tworoom.h5`, the mean frame and the CIFAR-10 background banks.
+
+## INTACT and control with natural backgrounds
+
+- `exp_matrix.json` F-H: the INTACT objective. F none/SADL 0.01, G random natural backgrounds/SADL 0.01, H random natural backgrounds/no SADL.
+- `eval/my_eval_bg.py` (hook in `eval/protocol.py`): `SADL_EVAL_BG=bank.pt` puts one image per episode behind both the current and the goal frame.
+- `ctrl_eval.sh`: control tests. `control_eval.jsonl`: success per run (`_bg` unseen images, `_trainbg` training images, `_white` original; `PUB` is the published checkpoint).
+- `probe_fgh.jsonl`: probes. `actor_loss.jsonl`: the actor's local and goal NLL during training.
+
+On this branch `evaluate.py --gpu` is required and restricted to our machine's allowed GPUs; change the choices for yours.

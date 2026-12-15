@@ -111,6 +111,8 @@ def run(cfg: DictConfig):
     world = swm.World(**cfg.world, image_shape=(224, 224))
     transform = {"pixels": img_transform(cfg), "goal": img_transform(cfg)}
 
+    import my_eval_bg
+    my_eval_bg.install(swm.policy.BasePolicy, int(cfg.seed))
     dataset = get_dataset(cfg, cfg.eval.dataset_name)
     episode_manifest_path = OmegaConf.select(cfg, "eval.episode_manifest", default=None)
     split_manifest = None
