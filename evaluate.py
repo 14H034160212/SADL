@@ -16,6 +16,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+import yaml
+
 ROOT = Path(__file__).resolve().parent
 MODEL = ROOT / 'src' / 'model'
 sys.path.insert(0, str(ROOT / 'eval'))
@@ -37,6 +39,10 @@ def run_seed(a, seed, work):
         target = policy / f.name
         if not target.exists():
             target.symlink_to(f)
+    # The released checkpoints ship config.yaml, but stable-worldmodel's load_pretrained reads config.json.
+    config_json = policy / 'config.json'
+    if not config_json.exists() and (ckpt / 'config.yaml').exists():
+        config_json.write_text(json.dumps(yaml.safe_load((ckpt / 'config.yaml').read_text())))
     data = cache / 'datasets'
     for task, (file, name) in DATASETS.items():
         link = data / name
