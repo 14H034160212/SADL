@@ -40,3 +40,21 @@ Success on unseen images, same image / different images / white, one value per s
 
 These twelve runs do not set `SADL_BG_RESAMPLE`. K_S3072 and L_S3072 (above) used `SADL_BG_RESAMPLE=1`, so O_S3072 and P_S3072 repeat
 them without it. Scripts: `ctrl_eval_mnkl.sh`, `ctrl_eval_mn2.sh`, `ctrl_eval_op.sh`; probes: `probe_5epochs.jsonl`.
+
+## LeWM (no actor), five epochs, 3 seeds
+
+CEM planner, same columns as above. Random actions: 22%.
+
+| runs | background | SADL | same | different | white |
+|---|---|---|---|---|---|
+| R | per clip | 0.01 | 28, 28, 30 | 29, 29, 31 | 21, 25, 38 |
+| Q | per clip | 0 | 34, 31, 33 | 31, 28, 35 | 20, 30, 29 |
+| T | per frame | 0.01 | 31, 86, 31 | 23, 86, 30 | 34, 87, 37 |
+| S | per frame | 0 | 27, 33, 35 | 25, 21, 30 | 30, 25, 33 |
+
+Only T_S3073 learned the agent's position. Script: `ctrl_eval_lewm5.sh`; probes: `probe_lewm5.jsonl`.
+
+`bg_identity.py` splits the variance of the encoder output into background, frame and interaction (100 unseen images x 120 frames), and
+repeats the position probe after removing each background's mean output. Results: `bg_identity.jsonl`. In the LeWM per-clip runs the
+background explains 99.9-100% of the variance and the position can't be read. In the INTACT per-clip runs it explains about 97%, and
+the position can be read from the rest (R2 0.98-0.99).
