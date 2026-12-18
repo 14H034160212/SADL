@@ -13,6 +13,7 @@ import torch
 MODE = os.environ.get('SADL_PIXEL_MODE', 'none')
 RESAMPLE = os.environ.get('SADL_BG_RESAMPLE') == '1'   # new backgrounds for a window every time it is seen
 RAMP = int(os.environ.get('SADL_BG_RAMP', 0))   # steps over which the images fade in from the original white background
+MIXRAMP = int(os.environ.get('SADL_BG_MIXRAMP', 0))   # steps over which the share of clips with a natural background rises from 0 to 1 (the rest keep white)
 _cache = {}
 _calls = 0
 
@@ -47,6 +48,9 @@ def transform(pixels, sample_id=None, mode=None):
             idx = (sample_id.long() * 2654435761 + salt * 7919) % len(bank)
         bg = bank[idx].unsqueeze(1)                                     # same background for all frames
         white = (pixels >= 245).all(dim=-3, keepdim=True)
+        if RAMP and _calls < RAMP:
+            a = _calls / RAMP
+            bg = (pixels.float() * (1 - a) + bg.float() * a).to(torch.uint8)
         return torch.where(white, bg, pixels)
     if mode == 'randbgframe':
         bank = _bank(pixels.device)
@@ -60,5 +64,9 @@ def transform(pixels, sample_id=None, mode=None):
         if RAMP and _calls < RAMP:                                      # one call per training step and rank
             a = _calls / RAMP
             bg = (pixels.float() * (1 - a) + bg.float() * a).to(torch.uint8)
+        if MIXRAMP and _calls < MIXRAMP:                                # whole clips stay white; no blended images
+            h = ((sample_id.long() * 2654435761) >> 8) % 1000          # fixed order in which clips switch
+            natural = (h.float() / 1000 < _calls / MIXRAMP).view(-1, 1, 1, 1, 1)
+            white = white & natural
         return torch.where(white, bg, pixels)
     raise ValueError(mode)

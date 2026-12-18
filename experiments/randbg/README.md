@@ -72,5 +72,12 @@ unseen backgrounds: same image behind current and goal frame / different images 
 | EXPU (20 ep) | 3072, 3074 | 1 of 2 | 77/78/78, 34/29/31 | 0.99, −0.05 |
 | EXPW (4x warmup) | 3072, 3074 | 0 of 2 | 31/34/41, 35/32/27 | −0.03, −0.01 |
 | EXPV (fade-in) | 3072, 3073, 3074 | 3 of 3 | 80/81/82, 83/83/83, 83/83/83 | 0.97, 0.996, 0.98 |
+| EXPX (easy clips first) | 3072, 3073, 3074 | 3 of 3 | 83/83/83, 80/80/80, 82/82/82 | 0.99, 0.99, 0.99 |
+| EXPY (fade-in, one image per clip) | 3072, 3073, 3074 | 0 of 3 | 18/23/25, 27/26/19, 26/23/26 | −0.04, −0.04, −0.03 |
 
 The fade-in runs leave the loss plateau after 350–450 steps. Results: `control_eval.jsonl`, `probe_lewm_longer_fadein_warmup.jsonl`.
+
+`EXPX` blends nothing: over the first 1,866 steps whole clips switch from white to fully natural backgrounds
+(`SADL_BG_MIXRAMP=1866`). `EXPY` is the fade-in (`SADL_BG_RAMP=1866`) with one image per clip (`pixel_mode` `randbg`). It ends with
+a lower training loss (about 0.04) than the `EXPV` and `EXPX` runs that learned (about 0.05), but the position can't be read from the encoder.
+Run both with `run_exp_curricula.sh` and these variables. Results: `control_eval.jsonl`, `probe_lewm_curricula.jsonl`.
