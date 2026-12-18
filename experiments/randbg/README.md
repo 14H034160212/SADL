@@ -81,3 +81,20 @@ The fade-in runs leave the loss plateau after 350–450 steps. Results: `control
 (`SADL_BG_MIXRAMP=1866`). `EXPY` is the fade-in (`SADL_BG_RAMP=1866`) with one image per clip (`pixel_mode` `randbg`). It ends with
 a lower training loss (about 0.04) than the `EXPV` and `EXPX` runs that learned (about 0.05), but the position can't be read from the encoder.
 Run both with `run_exp_curricula.sh` and these variables. Results: `control_eval.jsonl`, `probe_lewm_curricula.jsonl`.
+
+## LeWM, one image per clip with SADL: two changed objectives
+
+Both are off by default and live in `src/engine.py`. 5 epochs, `pixel_mode` `randbg`, no curriculum.
+
+- `EXPZ`, `SADL_WITHIN_SIGREG=0.015`: an extra SIGReg term on the latents minus each clip's mean.
+- `EXPR2`, `SADL_PRED_RELATIVE=1`: the prediction error divided by the within-clip variance of the latents.
+
+| cell | seeds | CEM (same / different / white) | probe R² | effective rank |
+|---|---|---|---|---|
+| EXPR (no change) | 3072, 3073, 3074 | 28/29/21, 28/29/25, 30/31/38 | −0.05, −0.05, −0.05 | 132, 133, 132 |
+| EXPZ | 3072, 3073, 3074 | 34/32/32, 47/30/52, 32/30/23 | −0.03, 0.51, −0.03 | 126, 82, 125 |
+| EXPR2 | 3072, 3073, 3074 | 36/29/32, 24/29/25, 36/38/38 | 0.00, −0.01, 0.00 | 19, 35, 24 |
+
+`EXPZ_S3073` left the loss plateau after about 3,600 of 9,332 steps and partly represents the agent; the other two `EXPZ` runs
+stayed on it. Only one weight was tried. Run with `run_exp_curricula.sh` and the variable above.
+Results: `control_eval.jsonl`, `probe_lewm_objectives.jsonl`.

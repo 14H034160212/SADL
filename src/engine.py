@@ -1,6 +1,7 @@
 """Shared visual forward and matching logical groups for BN, SIGReg and SADL."""
 from __future__ import annotations
 
+import os
 import contextlib
 import sys
 from pathlib import Path
@@ -32,6 +33,17 @@ def gather_rows(value):
     padded = torch.cat((value, padding))
     gathered = dist_nn.all_gather(padded)
     return torch.cat([v[:n] for v, n in zip(gathered, sizes)])
+
+
+WITHIN_SIGREG = float(os.environ.get('SADL_WITHIN_SIGREG', 0))   # weight of SIGReg on clip-centred latents; 0 = off
+PRED_RELATIVE = os.environ.get('SADL_PRED_RELATIVE') == '1'      # divide the prediction error by within-clip variance
+
+
+def within_clip(z):
+    """Latents minus their clip mean, rescaled so that unit-variance independent frames keep unit variance."""
+    z = z.float()
+    frames = z.shape[1]
+    return (z - z.mean(1, keepdim=True)) * (frames / (frames - 1)) ** 0.5
 
 
 class MixedModel(nn.Module):
@@ -164,6 +176,10 @@ class MixedModel(nn.Module):
         windows = projected.split(len(z), 0)
         prediction = torch.cat([windows[0]] + [p[:, -1:] for p in windows[1:]], 1)
         pred = (prediction.float() - z[:, 1:].float()).square().mean((1, 2))
+        if PRED_RELATIVE:
+            # Error relative to how much the latents change within a clip. An encoder that outputs only what is
+            # constant in a clip (the background) makes both small, so it no longer gets a low loss.
+            pred = pred / within_clip(z).square().mean().clamp_min(1e-6)
         local, goal = construct_intents(z, model.intent_mode)
         current = torch.cat((z[:, :-1], z[:, :-1]), 0)
         mean, log_std = model.intent_actor(current, torch.cat((local, goal), 0),
@@ -198,6 +214,11 @@ class MixedModel(nn.Module):
             torch.manual_seed(self.contract['seed'] + 1_000_000 + step)
             with torch.autocast(device_type=h.device.type, enabled=False):
                 result = self.regularizer(h.float(), z.float().transpose(0, 1))
+                if WITHIN_SIGREG:
+                    # The same anti-collapse statistic on the latents minus each clip's mean.
+                    within = self.regularizer.output_regularizer(within_clip(z).transpose(0, 1)).float()
+                    result['within_sigreg_loss'] = within
+                    result['loss'] = result['loss'] + WITHIN_SIGREG * within
         return result
 
     def regularization(self, h, z, step, positions):
