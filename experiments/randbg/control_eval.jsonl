@@ -180,3 +180,12 @@
 {"run": "EXPR2_S3074_cem_bg", "planner": "cem", "success_rate": 36.0, "seeds": [{"seed": 0, "successes": 17, "episodes": 50}, {"seed": 1, "successes": 19, "episodes": 50}]}
 {"run": "EXPR2_S3074_cem_bgdiff", "planner": "cem", "success_rate": 38.0, "seeds": [{"seed": 0, "successes": 18, "episodes": 50}, {"seed": 1, "successes": 20, "episodes": 50}]}
 {"run": "EXPR2_S3074_cem_white", "planner": "cem", "success_rate": 38.0, "seeds": [{"seed": 0, "successes": 16, "episodes": 50}, {"seed": 1, "successes": 22, "episodes": 50}]}
+{"run": "EXPZF_S3072_cem_bg", "planner": "cem", "success_rate": 73.0, "seeds": [{"seed": 0, "successes": 33, "episodes": 50}, {"seed": 1, "successes": 40, "episodes": 50}]}
+{"run": "EXPZF_S3072_cem_bgdiff", "planner": "cem", "success_rate": 75.0, "seeds": [{"seed": 0, "successes": 34, "episodes": 50}, {"seed": 1, "successes": 41, "episodes": 50}]}
+{"run": "EXPZF_S3072_cem_white", "planner": "cem", "success_rate": 75.0, "seeds": [{"seed": 0, "successes": 33, "episodes": 50}, {"seed": 1, "successes": 42, "episodes": 50}]}
+{"run": "EXPZF_S3073_cem_bg", "planner": "cem", "success_rate": 77.0, "seeds": [{"seed": 0, "successes": 35, "episodes": 50}, {"seed": 1, "successes": 42, "episodes": 50}]}
+{"run": "EXPZF_S3073_cem_bgdiff", "planner": "cem", "success_rate": 76.0, "seeds": [{"seed": 0, "successes": 34, "episodes": 50}, {"seed": 1, "successes": 42, "episodes": 50}]}
+{"run": "EXPZF_S3073_cem_white", "planner": "cem", "success_rate": 77.0, "seeds": [{"seed": 0, "successes": 35, "episodes": 50}, {"seed": 1, "successes": 42, "episodes": 50}]}
+{"run": "EXPZF_S3074_cem_bg", "planner": "cem", "success_rate": 76.0, "seeds": [{"seed": 0, "successes": 35, "episodes": 50}, {"seed": 1, "successes": 41, "episodes": 50}]}
+{"run": "EXPZF_S3074_cem_bgdiff", "planner": "cem", "success_rate": 76.0, "seeds": [{"seed": 0, "successes": 35, "episodes": 50}, {"seed": 1, "successes": 41, "episodes": 50}]}
+{"run": "EXPZF_S3074_cem_white", "planner": "cem", "success_rate": 75.0, "seeds": [{"seed": 0, "successes": 34, "episodes": 50}, {"seed": 1, "successes": 41, "episodes": 50}]}

@@ -98,3 +98,15 @@ Both are off by default and live in `src/engine.py`. 5 epochs, `pixel_mode` `ran
 `EXPZ_S3073` left the loss plateau after about 3,600 of 9,332 steps and partly represents the agent; the other two `EXPZ` runs
 stayed on it. Only one weight was tried. Run with `run_exp_curricula.sh` and the variable above.
 Results: `control_eval.jsonl`, `probe_lewm_objectives.jsonl`.
+
+### Fade-in plus the extra SIGReg term (`EXPZF`)
+
+`SADL_BG_RAMP=1866 SADL_WITHIN_SIGREG=0.015`, one image per clip, otherwise as above. Controls: `EXPY` (fade-in only) and `EXPZ` (term only).
+
+| cell | seeds | CEM (same / different / white) | probe R² | background share of the encoder variance |
+|---|---|---|---|---|
+| EXPZF | 3072, 3073, 3074 | 73/75/75, 77/76/77, 76/76/75 | 0.99, 0.99, 0.99 | 0.2%, 0.2%, 0.4% |
+
+Background share from `bg_identity.py` (100 unseen backgrounds x 120 frames); `EXPR` is at 99.9%.
+Prior work: SIGReg on temporally centred latents is from Liu et al., arXiv 2607.26924 (they replace the raw term, we add to it).
+MotionJEPA (arXiv 2609.23881) and Chen et al. (arXiv 2611.06901) address backgrounds fixed within an episode without a curriculum.

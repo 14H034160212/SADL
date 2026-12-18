@@ -23,3 +23,7 @@
 {"run": "EXPN_S3074", "objective": "intact", "mode": "randbgframe", "sadl": 0.0, "var_bg": 0.375, "var_frame": 0.26, "var_inter": 0.365, "bg_top1": 0.398, "pos_r2": -0.005, "pos_r2_centred": 0.001}
 {"run": "EXPR_S3074", "objective": "lewm", "mode": "randbg", "sadl": 0.01, "var_bg": 0.999, "var_frame": 0.0, "var_inter": 0.001, "bg_top1": 1.0, "pos_r2": -3.996, "pos_r2_centred": -0.84}
 {"run": "EXPQ_S3074", "objective": "lewm", "mode": "randbg", "sadl": 0.0, "var_bg": 1.0, "var_frame": 0.0, "var_inter": 0.0, "bg_top1": 1.0, "pos_r2": -0.028, "pos_r2_centred": -0.191}
+{"run": "EXPZF_S3072", "objective": "lewm", "mode": "randbg", "sadl": 0.01, "var_bg": 0.002, "var_frame": 0.997, "var_inter": 0.001, "bg_top1": 0.116, "pos_r2": 0.989, "pos_r2_centred": 0.99}
+{"run": "EXPZF_S3073", "objective": "lewm", "mode": "randbg", "sadl": 0.01, "var_bg": 0.002, "var_frame": 0.997, "var_inter": 0.001, "bg_top1": 0.127, "pos_r2": 0.99, "pos_r2_centred": 0.99}
+{"run": "EXPZF_S3074", "objective": "lewm", "mode": "randbg", "sadl": 0.01, "var_bg": 0.004, "var_frame": 0.995, "var_inter": 0.001, "bg_top1": 0.247, "pos_r2": 0.985, "pos_r2_centred": 0.986}
+{"run": "EXPZ_S3073", "objective": "lewm", "mode": "randbg", "sadl": 0.01, "var_bg": 0.112, "var_frame": 0.405, "var_inter": 0.483, "bg_top1": 0.397, "pos_r2": 0.497, "pos_r2_centred": 0.503}
