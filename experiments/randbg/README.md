@@ -58,3 +58,19 @@ Only T_S3073 learned the agent's position. Script: `ctrl_eval_lewm5.sh`; probes:
 repeats the position probe after removing each background's mean output. Results: `bg_identity.jsonl`. In the LeWM per-clip runs the
 background explains 99.9-100% of the variance and the position can't be read. In the INTACT per-clip runs it explains about 97%, and
 the position can be read from the rest (R2 0.98-0.99).
+
+## LeWM, per-frame backgrounds with SADL: longer training, longer warmup, fade-in
+
+Cells `EXPU` (20 epochs), `EXPW` (5 epochs, `warmup_fraction` 0.04 = 373 steps instead of 93) and `EXPV`
+(5 epochs, backgrounds faded in linearly from the original white over the first 1,866 steps, `SADL_BG_RAMP=1866`
+in `src/my_pixels.py`, default 0 = off; run with `run_exp_fadein.sh`). CEM success in %, 2 x 50 episodes per cell,
+unseen backgrounds: same image behind current and goal frame / different images / white.
+
+| cell | seeds | learned | CEM | probe R² |
+|---|---|---|---|---|
+| EXPT (5 ep, no change) | 3072, 3073, 3074 | 1 of 3 | 31/23/34, 86/86/87, 31/30/37 | −0.02, 0.97, −0.03 |
+| EXPU (20 ep) | 3072, 3074 | 1 of 2 | 77/78/78, 34/29/31 | 0.99, −0.05 |
+| EXPW (4x warmup) | 3072, 3074 | 0 of 2 | 31/34/41, 35/32/27 | −0.03, −0.01 |
+| EXPV (fade-in) | 3072, 3073, 3074 | 3 of 3 | 80/81/82, 83/83/83, 83/83/83 | 0.97, 0.996, 0.98 |
+
+The fade-in runs leave the loss plateau after 350–450 steps. Results: `control_eval.jsonl`, `probe_lewm_longer_fadein_warmup.jsonl`.

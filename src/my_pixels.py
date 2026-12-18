@@ -12,6 +12,7 @@ import torch
 
 MODE = os.environ.get('SADL_PIXEL_MODE', 'none')
 RESAMPLE = os.environ.get('SADL_BG_RESAMPLE') == '1'   # new backgrounds for a window every time it is seen
+RAMP = int(os.environ.get('SADL_BG_RAMP', 0))   # steps over which the images fade in from the original white background
 _cache = {}
 _calls = 0
 
@@ -56,5 +57,8 @@ def transform(pixels, sample_id=None, mode=None):
             key = (((key >> 16) ^ key) * mult) & 0xFFFFFFFF
         bg = bank[((key >> 16) ^ key) % len(bank)]                      # (N, T, 3, H, W)
         white = (pixels >= 245).all(dim=-3, keepdim=True)
+        if RAMP and _calls < RAMP:                                      # one call per training step and rank
+            a = _calls / RAMP
+            bg = (pixels.float() * (1 - a) + bg.float() * a).to(torch.uint8)
         return torch.where(white, bg, pixels)
     raise ValueError(mode)
