@@ -110,3 +110,21 @@ Results: `control_eval.jsonl`, `probe_lewm_objectives.jsonl`.
 Background share from `bg_identity.py` (100 unseen backgrounds x 120 frames); `EXPR` is at 99.9%.
 Prior work: SIGReg on temporally centred latents is from Liu et al., arXiv 2607.26924 (they replace the raw term, we add to it).
 MotionJEPA (arXiv 2609.23881) and Chen et al. (arXiv 2611.06901) address backgrounds fixed within an episode without a curriculum.
+
+### MotionJEPA's difference-image loss, no curriculum (`EXPMJ`, `EXPMJR`)
+
+`SADL_DISREG="lambda_d,lambda_pred"` in `src/engine.py` (default off) adds DISReg from MotionJEPA (arXiv 2609.23881,
+github.com/vivoTechResearch/motionjepa): a small encoder embeds the difference of consecutive frames, and an MLP predicts that
+embedding from the two image latents. One image per clip, 5 epochs, batch 256, SADL on. This is a port into this code, not a run of
+the official training script; preprocessing, predictor and SIGReg were checked against the official code.
+
+The published weights are for batch 64, and the SIGReg statistic grows with the batch size. `EXPMJ` therefore divides both SIGReg weights
+by 4 (`sigreg_weight` 0.0625, `SADL_DISREG=0.5,0.5`). `EXPMJR` uses them undivided (`sigreg_weight` 0.25, `SADL_DISREG=2,0.5`).
+
+| cell | seeds | CEM (same / different / white) | probe R² | background share of the encoder variance | position R², background mean removed |
+|---|---|---|---|---|---|
+| EXPMJ | 3072, 3073, 3074 | 27/31/18, 67/41/69, 68/36/71 | 0.48, 0.69, 0.78 | 94.6%, 95.3%, 94.0% | 0.55, 0.71, 0.80 |
+| EXPMJR | 3072, 3073, 3074 | 24/17/34, 39/42/35, 31/28/38 | 0.26, −0.04, −0.04 | 98.0%, 99.5%, 99.5% | 0.16, −0.36, −0.39 |
+
+`EXPMJ` does represent the agent, but next to the background, so planning works only when the current and the goal frame share one.
+The paper reports 99.6% on TwoRoom with wood textures; that setup was not reproduced here.

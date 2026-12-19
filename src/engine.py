@@ -46,6 +46,38 @@ def within_clip(z):
     return (z - z.mean(1, keepdim=True)) * (frames / (frames - 1)) ** 0.5
 
 
+# MotionJEPA's DISReg (arXiv 2609.23881, github.com/vivoTechResearch/motionjepa, MIT): "lambda_d,lambda_pred"; empty = off.
+DISREG = [float(v) for v in os.environ.get('SADL_DISREG', '').split(',') if v]
+
+
+class DiffImageHead(nn.Module):
+    """Embed the difference of consecutive images and predict that embedding from the two image latents. Training only."""
+
+    def __init__(self, latent_dim, diff_dim=8, hidden=512, size=112):
+        super().__init__()
+        from stable_pretraining.backbone.utils import vit_hf
+        self.size = size
+        self.encoder = vit_hf(size='tiny', patch_size=14, image_size=size, pretrained=False, use_mask_token=False)
+        self.projector = nn.Sequential(nn.Linear(192, 2048), nn.BatchNorm1d(2048), nn.GELU(), nn.Linear(2048, diff_dim))
+        self.predictor = nn.Sequential(
+            nn.Linear(2 * latent_dim, hidden), nn.LayerNorm(hidden), nn.GELU(),
+            nn.Linear(hidden, hidden), nn.LayerNorm(hidden), nn.GELU(), nn.Linear(hidden, diff_dim))
+        self.register_buffer('std', torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1), persistent=False)
+
+    def difference(self, pixels):
+        """uint8 (B, T, 3, H, W) -> differences of the normalized images, resized, (B * (T - 1), 3, size, size)."""
+        x = pixels.float()
+        d = (x[:, 1:] - x[:, :-1]).flatten(0, 1) / 255 / self.std
+        return nn.functional.interpolate(d, size=(self.size, self.size), mode='bilinear', align_corners=False)
+
+    def forward(self, pixels, z):
+        shape = (len(z), z.shape[1] - 1, -1)
+        with torch.autocast(device_type=z.device.type, enabled=False):
+            images = self.difference(pixels)
+        d = self.projector(self.encoder(images, interpolate_pos_encoding=True).last_hidden_state[:, 0])
+        return d.reshape(shape), self.predictor(torch.cat((z[:, :-1], z[:, 1:]), -1))
+
+
 class MixedModel(nn.Module):
     def __init__(self, models, cfgs, contract):
         super().__init__()
@@ -70,6 +102,9 @@ class MixedModel(nn.Module):
             SIGReg(knots=17, num_proj=1024),
             output_weight=contract['sigreg_weight'], bridge_weight=contract['sadl_weight'],
             ridge=1e-3, snr=9.0, mode='reference_excitation_free_energy', demand_alpha=0.5)
+        if DISREG:
+            self.diff_head = DiffImageHead(contract['latent_dim'])
+            replace_bn(self.diff_head.projector, 'global', contract['bn_momentum'])
         self.execution_receipt = {}
         if contract.get('execution') in ('sadl_portable', 'sadl_fast'):
             from execution import configure
@@ -221,6 +256,21 @@ class MixedModel(nn.Module):
                     result['loss'] = result['loss'] + WITHIN_SIGREG * within
         return result
 
+    def disreg(self, pixels, z, positions):
+        """Outputs of the difference-image head for this rank; the losses are computed on the gathered rows."""
+        self.set_normalization_groups(self.diff_head.projector, positions, z.shape[1] - 1)
+        return self.diff_head(pixels, z)
+
+    def disreg_loss(self, d, d_hat, step):
+        d, d_hat = gather_rows(d).float(), gather_rows(d_hat).float()
+        with torch.random.fork_rng(devices=[d.device.index] if d.is_cuda else []):
+            torch.manual_seed(self.contract['seed'] + 2_000_000 + step)
+            with torch.autocast(device_type=d.device.type, enabled=False):
+                sigreg = self.regularizer.output_regularizer(d.transpose(0, 1)).float()
+                error = (d_hat - d).square().mean()
+        return dict(diff_sigreg_loss=sigreg, diff_pred_loss=error, diff_var=d.detach().var(0).mean(),
+                    loss=DISREG[0] * sigreg + DISREG[1] * error)
+
     def regularization(self, h, z, step, positions):
         h, z, positions = gather_rows(h), gather_rows(z), gather_rows(positions)
         segments = [self.contract['global_batch']]
@@ -280,7 +330,12 @@ def backward_step(model, batches, step):
         with autocast_for(model):
             h, z = model.visual(batch['pixels'], batch['position'])
             task_loss, values = model.task_loss(z, batch, count)
+            diff = model.disreg(batch['pixels'], z, batch['position']) if DISREG else None
         result, all_h, all_z = model.regularization(h, z, step, batch['position'])
+        if diff is not None:
+            extra = model.disreg_loss(*diff, step)
+            result['loss'] = result['loss'] + extra.pop('loss')
+            result.update(extra)
         # all_gather backward sums the replicated regularizer gradients. Scaling
         # by world size and SUM-reducing parameter gradients gives the exact
         # global objective, including uneven/empty tail shards.
